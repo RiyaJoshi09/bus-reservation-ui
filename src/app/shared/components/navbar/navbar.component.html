@@ -1,14 +1,24 @@
 <mat-toolbar color="primary" , backgound="primary-container">
-  <a routerLink="/search" class="text-white text-decoration-none fw-bold">
+  <a [routerLink]="auth.home()" class="text-white text-decoration-none fw-bold">
     Bus Reservation
   </a>
+  <span class="ms-3"></span>
+  @if (showSearch()){
   <a mat-button routerLink="/search" class="ms-3">Search buses</a>
+  }
+
   @if (auth.isLoggedIn() && !auth.passwordChangeRequired()) {
   @switch (auth.role()) {
   @case ('SUPER_ADMIN') { <a mat-button routerLink="/admin/providers">Providers</a> }
-  @case ('SUPER_MANAGER') { <a mat-button routerLink="/super-manager/managers/new">Create manager</a> }
+  @case ('SUPER_MANAGER') { 
+    <a mat-button routerLink="/super-manager/buses">Buses</a> 
+    <a mat-button routerLink="/super-manager/routes">Routes</a> 
+    <a mat-button routerLink="/super-manager/trips">Trips</a> 
+    <a mat-button routerLink="/super-manager/managers/new">Add manager</a> 
   }
+  @case ('BUS_MANAGER') { <a mat-button routerLink="/buses">My buses</a> }
   }
+}
 
   <span class="flex-fill"></span>
   @if (!auth.isLoggedIn()) {

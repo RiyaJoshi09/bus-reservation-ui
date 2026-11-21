@@ -9,6 +9,7 @@ import { ErrorResponse } from '../../../core/models/auth.models';
 import { ProviderService } from '../../../core/services/provider.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { AgreementStatus, ProviderResponse } from '../../../core/models/provider.models';
+import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 
 
 type StatusFilter = 'ALL' | AgreementStatus;
@@ -41,7 +42,7 @@ const ACTIONS: Record<string, StatusAction[]> = {
 
 @Component({
   selector: 'app-provider-approvals',
-  imports: [MatTableModule, MatButtonModule, MatButtonToggleModule, MatProgressSpinnerModule],
+  imports: [MatTableModule, MatButtonModule, MatButtonToggleModule, MatProgressSpinnerModule, StatusBadgeComponent],
   templateUrl: './provider-approvals.component.html',
   styles: [`
     .status-badge { padding: .2rem .7rem; border-radius: 1rem; font-size: .8rem; font-weight: 600; }

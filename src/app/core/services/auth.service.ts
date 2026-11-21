@@ -59,12 +59,15 @@ export class AuthService {
     this.router.navigateByUrl('/login');
   }
 
-  /** Where should this user be right now? Used by login and guards. */
   landingUrl(): string {
     const s = this._session();
     if (!s) return '/login';
     if (s.passwordChangeRequired) return '/change-password';
     return ROLE_HOME[s.role] ?? '/login';
+  }
+
+  home(): string {
+    return this.isLoggedIn() ? this.landingUrl() : '/search'
   }
 
   private saveSession(res: AuthResponse): void {

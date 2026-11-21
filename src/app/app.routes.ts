@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, loggedInGuard, roleGuard } from './core/guards/auth.guards';
+import { authGuard, customerOrGuestGuard, guestGuard, loggedInGuard, roleGuard } from './core/guards/auth.guards';
 
 const placeholder = () =>
   import('./shared/components/placeholder/placeholder.component').then(
@@ -34,7 +34,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'search' },
       {
-        path: 'search', // PUBLIC: no guard
+        path: 'search', 
+        canActivate: [customerOrGuestGuard],
         loadComponent: () =>
           import('./features/bus-search/search/search.component').then((m) => m.SearchComponent),
       },
@@ -71,12 +72,21 @@ export const routes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'managers/new' },
           {
+            path: 'buses',
+            loadComponent: () => 
+              import('./features/super-manager/bus-approvals/bus-approvals.component').then(
+                (m) => m.BusApprovalsComponent
+              ),
+          },
+          {path: 'routes', loadComponent: placeholder, data: {title: 'Routes'}},
+          {path: 'trips', loadComponent: placeholder, data: {title: 'Trips'}},
+          {
             path: 'managers/new',
             loadComponent: () =>
               import('./features/super-manager/create-manager/create-manager.component').then(
                 (m) => m.CreateManagerComponent
               ),
-          },
+          }
         ],
       },
       {
@@ -86,8 +96,27 @@ export const routes: Routes = [
           import('./features/profile/profile-page/profile-page.component').then((m) => m.ProfilePageComponent),
       },
       { path: 'trips', canActivate: [authGuard, roleGuard(['TRIP_MANAGER'])], loadComponent: placeholder, data: { title: 'Trip Manager Home' } },
-      { path: 'buses', canActivate: [authGuard, roleGuard(['BUS_MANAGER'])], loadComponent: placeholder, data: { title: 'Bus Manager Home' } },
-    ],
+      { path: 'buses',
+        canActivate: [authGuard, roleGuard(['BUS_MANAGER'])], 
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () => 
+              import('./features/buses/bus-dashboard/bus-dashboard.component').then(
+                (m) => m.BusDashboardComponent
+              ),
+          },
+          {
+            path: 'add',
+            loadComponent: () =>
+              import('./features/buses/create-bus/create-bus.component').then(
+                (m) => m.CreateBusComponent
+              )
+          }
+        ]
+      }
+    ]
   },
   { path: '**', redirectTo: 'search' },
 ];

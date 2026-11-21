@@ -31,3 +31,11 @@ export const roleGuard = (allowed: Role[]): CanActivateFn => () => {
   if (role && allowed.includes(role)) return true;
   return inject(Router).parseUrl(auth.landingUrl());
 };
+
+export const customerOrGuestGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if(auth.isLoggedIn() && auth.role() !== 'USER'){
+    return inject(Router).parseUrl(auth.landingUrl());
+  }
+  return true;
+}
