@@ -78,7 +78,11 @@ export const routes: Routes = [
                 (m) => m.BusApprovalsComponent
               ),
           },
-          {path: 'routes', loadComponent: placeholder, data: {title: 'Routes'}},
+          {
+            path: 'routes',
+            loadComponent: () =>
+              import('./features/super-manager/route-approvals/route-approvals.component').then((m) => m.RouteApprovalsComponent),
+          },
           {path: 'trips', loadComponent: placeholder, data: {title: 'Trips'}},
           {
             path: 'managers/new',
@@ -95,7 +99,25 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/profile/profile-page/profile-page.component').then((m) => m.ProfilePageComponent),
       },
-      { path: 'trips', canActivate: [authGuard, roleGuard(['TRIP_MANAGER'])], loadComponent: placeholder, data: { title: 'Trip Manager Home' } },
+      { path: 'trip-manager',
+        canActivate: [authGuard, roleGuard(['TRIP_MANAGER'])], 
+        children: [
+          {path: '',
+            pathMatch: 'full',
+            redirectTo: 'routes'
+          },
+          {
+            path: 'routes',
+            loadComponent: () =>
+              import('./features/routes/routes-page/routes-page.component').then((m) => m.RoutesPageComponent),
+          },
+          {
+            path: 'routes/new',
+            loadComponent: () =>
+              import('./features/routes/create-route/create-route.component').then((m) => m.CreateRouteComponent),
+          }
+        ]
+      },
       { path: 'buses',
         canActivate: [authGuard, roleGuard(['BUS_MANAGER'])], 
         children: [

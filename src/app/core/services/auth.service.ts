@@ -12,7 +12,7 @@ const ROLE_HOME: Record<Role, string> = {
   USER: '/search',
   SUPER_ADMIN: '/admin',
   SUPER_MANAGER: '/super-manager',
-  TRIP_MANAGER: '/trips',
+  TRIP_MANAGER: '/trip-manager',
   BUS_MANAGER: '/buses',
 };
 

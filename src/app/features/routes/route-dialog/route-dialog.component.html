@@ -1,0 +1,71 @@
+<h2 mat-dialog-title>{{ route()?.routeName ?? 'Route details' }}</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-5"><mat-spinner diameter="40" /></div>
+  } @else if (loadError()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+      <span>{{ loadError() }}</span>
+      <button mat-button (click)="load()">Retry</button>
+    </div>
+  } @else {
+    @if (route(); as r) {
+    @switch (mode()) {
+
+      @case ('edit') {
+        <app-route-form [route]="r" submitLabel="Save changes" [busy]="busy()" [errorMessage]="actionError()" (saved)="onSave($event)" (cancelled)="backToView()" />
+      }
+
+      @case ('delete') {
+        <p>Delete <strong>{{ r.routeName }}</strong>? This cannot be undone.</p>
+        <p class="small text-body-secondary">Trips created for this route will also be deleted.</p>
+        @if (actionError()) { <div class="alert alert-danger py-2">{{ actionError() }}</div> }
+      }
+
+      @default {
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <app-status-badge [status]="r.approvalStatus" />
+          <span class="small text-body-secondary">
+            Created by {{ personName(r.createdBy) }} · {{ r.createdAt | date: 'd MMM y' }}
+          </span>
+        </div>
+        @if (r.updatedBy) {
+          <div class="small text-body-secondary">
+            Last updated by {{ personName(r.updatedBy) }} · {{ r.updatedAt | date: 'd MMM y, h:mm a' }}
+          </div>
+        }
+        @if (r.approvedBy) {
+          <div class="small text-body-secondary">
+            Reviewed by {{ personName(r.approvedBy) }} · {{ r.approvedAt | date: 'd MMM y, h:mm a' }}
+          </div>
+        }
+
+        <hr />
+        <app-route-timeline [points]="r.routePoints" />
+
+        @if (actionError()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ actionError() }}</div> }
+      }
+    }
+  }
+}
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @switch (mode()) {
+    @case ('view') {
+      <button mat-button (click)="close()">Close</button>
+      @if (canModify()) {
+        <button mat-stroked-button (click)="startDelete()">Delete</button>
+        <button mat-flat-button (click)="startEdit()">Edit route</button>
+      }
+      @if (canReview()) {
+        <button mat-stroked-button [disabled]="busy()" (click)="review('REJECTED')">Reject</button>
+        <button mat-flat-button [disabled]="busy()" (click)="review('APPROVED')">Approve</button>
+      }
+    }
+    @case ('delete') {
+      <button mat-button [disabled]="busy()" (click)="backToView()">Cancel</button>
+      <button mat-flat-button [disabled]="busy()" (click)="confirmDelete()">Delete route</button>
+    }
+  }
+</mat-dialog-actions>

@@ -1,0 +1,26 @@
+ @if (last(); as l) {
+      <p class="small text-body-secondary">
+        {{ sorted().length }} stops · {{ duration(l.estimatedDuration) }} total ·
+        {{ l.fare | currency: 'INR' : 'symbol' : '1.0-2' }} end to end
+      </p>
+    }
+    <ol>
+      @for (p of sorted(); track p.id; let first = $first; let isLast = $last) {
+        <li [class.start]="first" [class.end]="isLast">
+          <div class="d-flex justify-content-between gap-3">
+            <div>
+              <div class="fw-semibold">{{ p.areaId?.areaName }}</div>
+              <div class="small text-body-secondary">{{ p.areaId?.cityName }}, {{ p.areaId?.stateName }}</div>
+              @if (first) { <div class="small">Starting point</div> }
+              @else if (isLast) { <div class="small">Destination</div> }
+            </div>
+            @if (!first) {
+              <div class="text-end small">
+                <div>{{ duration(p.estimatedDuration) }} from start</div>
+                <div>{{ p.fare | currency: 'INR' : 'symbol' : '1.0-2' }}</div>
+              </div>
+            }
+          </div>
+        </li>
+      }
+    </ol>

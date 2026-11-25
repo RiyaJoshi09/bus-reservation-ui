@@ -1,0 +1,14 @@
+<div class="row justify-content-center">
+      <div class="col-12 col-xl-10">
+        <mat-card class="p-3">
+          <mat-card-header class="mb-3">
+            <mat-card-title>Add a route</mat-card-title>
+            <mat-card-subtitle>It will be sent to your Super Manager for approval</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <app-route-form submitLabel="Create route" [busy]="loading()" [errorMessage]="errorMessage()"
+                            (saved)="create($event)" (cancelled)="back()" />
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>

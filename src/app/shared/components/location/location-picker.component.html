@@ -1,0 +1,57 @@
+<div class="row g-3" [formGroup]="group">
+
+  <div class="col-md-4">
+    <mat-form-field class="w-100">
+      <mat-label>State</mat-label>
+      <input matInput formControlName="state" [matAutocomplete]="stateAuto">
+      <mat-autocomplete #stateAuto="matAutocomplete" [displayWith]="display">
+        @for (o of stateOptions; track o.id) {
+          <mat-option [value]="o">{{ o.name }}</mat-option>
+        } @empty {
+          <mat-option disabled>State not found. Please contact the administrator.</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-error>Select a state from the list</mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="col-md-4">
+    <mat-form-field class="w-100">
+      <mat-label>City</mat-label>
+      <input matInput formControlName="city" [matAutocomplete]="cityAuto">
+      <mat-autocomplete #cityAuto="matAutocomplete" [displayWith]="display">
+        @for (o of cityOptions; track o.id) {
+          <mat-option [value]="o">{{ o.name }}</mat-option>
+        }
+        @if (addOption.city) {
+          <mat-option [value]="addOption.city">+ Add "{{ addOption.city.name }}" as a new city</mat-option>
+        }
+        @if (!loading.city && !cityOptions.length && !addOption.city) {
+          <mat-option disabled>No cities found. Type a name to add one.</mat-option>
+        }
+      </mat-autocomplete>
+      @if (city.value?.isNew) { <mat-hint>New city will be created</mat-hint> }
+      <mat-error>Select or add a city</mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="col-md-4">
+    <mat-form-field class="w-100">
+      <mat-label>Area</mat-label>
+      <input matInput formControlName="area" [matAutocomplete]="areaAuto">
+      <mat-autocomplete #areaAuto="matAutocomplete" [displayWith]="display">
+        @for (o of areaOptions; track o.id) {
+          <mat-option [value]="o">{{ o.name }}</mat-option>
+        }
+        @if (addOption.area) {
+          <mat-option [value]="addOption.area">+ Add "{{ addOption.area.name }}" as a new area</mat-option>
+        }
+        @if (!loading.area && !areaOptions.length && !addOption.area) {
+          <mat-option disabled>No areas found. Type a name to add one.</mat-option>
+        }
+      </mat-autocomplete>
+      @if (area.value?.isNew) { <mat-hint>New area will be created</mat-hint> }
+      <mat-error>Select or add an area</mat-error>
+    </mat-form-field>
+  </div>
+</div>
