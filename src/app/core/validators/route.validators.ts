@@ -37,14 +37,14 @@ export const uniqueAreas: ValidatorFn = (control) => {
   return new Set(keys).size === keys.length ? null : { duplicateArea: true };
 };
 
-/** Time must increase along the route and fare must not go down (values are from the start). */
-export const increasingFromStart: ValidatorFn = (c) => {
-  const rows = c.value as PointValue[];
-  for (let i = 1; i < rows.length; i++) {
-    const prevTime = i === 1 ? 0 : totalMinutes(rows[i - 1]); // the origin counts as 0
-    const prevFare = i === 1 ? 0 : rows[i - 1].fare ?? 0;
-    if (totalMinutes(rows[i]) <= prevTime) return { timeOrder: { stop: i + 1 } };
-    if ((rows[i].fare ?? 0) < prevFare) return { fareOrder: { stop: i + 1 } };
-  }
-  return null;
-}
+// /** Time must increase along the route and fare must not go down (values are from the start). */
+// export const increasingFromStart: ValidatorFn = (c) => {
+//   const rows = c.value as PointValue[];
+//   for (let i = 1; i < rows.length; i++) {
+//     const prevTime = i === 1 ? 0 : totalMinutes(rows[i - 1]); // the origin counts as 0
+//     const prevFare = i === 1 ? 0 : rows[i - 1].fare ?? 0;
+//     if (totalMinutes(rows[i]) <= prevTime) return { timeOrder: { stop: i + 1 } };
+//     if ((rows[i].fare ?? 0) < prevFare) return { fareOrder: { stop: i + 1 } };
+//   }
+//   return null;
+// }

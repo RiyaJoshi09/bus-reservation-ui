@@ -1,0 +1,82 @@
+<h2 mat-dialog-title>{{ trip.routeId.routeName }} · {{ trip.busId.vehicleNumber }}</h2>
+
+<mat-dialog-content>
+  @switch (mode()) {
+
+  @case ('edit') {
+  <app-trip-form [trip]="trip" submitLabel="Save changes" [notice]="editNotice" [busy]="busy()"
+    [errorMessage]="actionError()" (saved)="onSave($event)" (cancelled)="backToView()" />
+  }
+
+  @case ('delete') {
+  <p>Delete the <strong>{{ schedule }}</strong> trip for <strong>{{ trip.busId.vehicleNumber }}</strong>? This cannot be
+    undone.</p>
+  <p class="small text-body-secondary">A trip that already has bookings cannot be deleted.</p>
+  @if (actionError()) { <div class="alert alert-danger py-2">{{ actionError() }}</div> }
+  }
+
+  @default {
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    <app-status-badge [status]="trip.approvalStatus" />
+    <span class="small text-body-secondary">
+      Created by {{ personName(trip.createdBy) }} · {{ trip.createAt | date: 'd MMM y' }}
+    </span>
+  </div>
+  @if (trip.updatedBy) {
+  <div class="small text-body-secondary">
+    Last updated by {{ personName(trip.updatedBy) }} · {{ trip.updatedAt | date: 'd MMM y, h:mm a' }}
+  </div>
+  }
+  @if (trip.approvedBy && trip.approvalStatus !== 'PENDING') {
+  <div class="small text-body-secondary">
+    Reviewed by {{ personName(trip.approvedBy) }} · {{ trip.approvedAt | date: 'd MMM y, h:mm a' }}
+  </div>
+  }
+
+  <dl class="row my-3">
+    <dt class="col-sm-4">Bus</dt>
+    <dd class="col-sm-8">{{ trip.busId.vehicleNumber }}</dd>
+    <dt class="col-sm-4">Bus details</dt>
+    <dd class="col-sm-8">
+      @for (f of facts; track f) { <span class="badge text-bg-secondary me-1">{{ f }}</span> }
+      @empty { — }
+    </dd>
+
+    <dt class="col-sm-4">Route</dt>
+    <dd class="col-sm-8">{{ trip.routeId.routeName }}</dd>
+    <dt class="col-sm-4">Timing</dt>
+    <dd class="col-sm-8">{{ schedule }}</dd>
+    <dt class="col-sm-4">Runs on</dt>
+    <dd class="col-sm-8">{{ days }}</dd>
+    <dt class="col-sm-4">Base price</dt>
+    <dd class="col-sm-8">{{ trip.basePrice | currency: 'INR' : 'symbol' : '1.0-2' }}</dd>
+  </dl>
+
+  <hr />
+  <h3 class="h6">Stops and arrival times</h3>
+  <app-trip-timeline [stops]="stops" />
+
+  @if (actionError()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ actionError() }}</div> }
+  }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @switch (mode()) {
+  @case ('view') {
+  <button mat-button (click)="close()">Close</button>
+  @if (canModify) {
+  <button mat-stroked-button [disabled]="busy()" (click)="startDelete()">Delete</button>
+  <button mat-flat-button [disabled]="busy()" (click)="startEdit()">Edit trip</button>
+  }
+  @if (canReview) {
+  <button mat-stroked-button [disabled]="busy()" (click)="review('REJECTED')">Reject</button>
+  <button mat-flat-button [disabled]="busy()" (click)="review('APPROVED')">Approve</button>
+  }
+  }
+  @case ('delete') {
+  <button mat-button [disabled]="busy()" (click)="backToView()">Cancel</button>
+  <button mat-flat-button [disabled]="busy()" (click)="confirmDelete()">Delete trip</button>
+  }
+  }
+</mat-dialog-actions>

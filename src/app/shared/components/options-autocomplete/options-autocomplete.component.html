@@ -1,0 +1,13 @@
+<mat-form-field class="w-100">
+      <mat-label>{{ label() }}</mat-label>
+      <input matInput [formControl]="control()" [matAutocomplete]="auto" (focus)="onFocus()">
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="display">
+        @for (o of options(); track o.id) {
+          <mat-option [value]="o">{{ o.name }}</mat-option>
+        } @empty {
+          @if (!loading()) { <mat-option disabled>{{ emptyText() }}</mat-option> }
+        }
+      </mat-autocomplete>
+      @if (loading()) { <mat-hint>Searching…</mat-hint> }
+      <mat-error>Select an option from the list</mat-error>
+</mat-form-field>

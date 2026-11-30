@@ -17,7 +17,10 @@
     <a mat-button routerLink="/super-manager/managers/new">Add manager</a> 
   }
   @case ('BUS_MANAGER') { <a mat-button routerLink="/buses">My buses</a> }
-  @case ('TRIP_MANAGER') { <a mat-button routeLink="/trip-manager/routes">Routes</a>}}}
+  @case ('TRIP_MANAGER') { 
+    <a mat-button routerLink="/trip-manager/routes">Routes</a>
+    <a mat-button routerLink="/trip-manager/trips">Trips</a>
+  }}}
 
   <span class="flex-fill"></span>
   @if (!auth.isLoggedIn()) {

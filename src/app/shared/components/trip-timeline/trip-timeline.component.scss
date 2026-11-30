@@ -1,0 +1,36 @@
+ol { 
+    list-style: none; 
+    margin: 0; 
+    padding: 0 0 0 1.25rem; 
+    border-left: 2px solid var(--color-sky-blue); 
+}
+
+li { 
+    position: relative; 
+    padding: 0 0 1.25rem 1rem; 
+}
+
+li:last-child { 
+    padding-bottom: 0; 
+}
+
+li::before {
+    content: ''; 
+    position: absolute; 
+    left: calc(-1.75rem - 1px); 
+    top: .25rem;
+    box-sizing: border-box; 
+    width: 1rem; height: 1rem; 
+    border-radius: 50%;
+    background: var(--color-cream); 
+    border: 2px solid var(--color-navy);
+}
+
+li.start::before { 
+    background: var(--color-navy); 
+}
+
+li.end::before { 
+    background: var(--color-bright-red); 
+    border-color: var(--color-bright-red); 
+}

@@ -29,3 +29,9 @@ export function formatDuration(value: string | number | null | undefined): strin
   if (hours && minutes) return `${hours}h ${minutes}m`;
   return hours ? `${hours}h` : `${minutes}m`;
 }
+
+/** Total minutes in an ISO-8601 duration ('PT1H30M') or a seconds value. */
+export function toMinutes(value: string | number | null | undefined): number {
+  const { hours, minutes } = parseDuration(value);
+  return hours * 60 + minutes;
+}

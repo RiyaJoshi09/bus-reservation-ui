@@ -83,7 +83,11 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/super-manager/route-approvals/route-approvals.component').then((m) => m.RouteApprovalsComponent),
           },
-          {path: 'trips', loadComponent: placeholder, data: {title: 'Trips'}},
+          {
+            path: 'trips',
+            loadComponent: () =>
+              import('./features/super-manager/trip-approvals/trip-approvals.component').then((m) => m.TripApprovalsComponent),
+          },
           {
             path: 'managers/new',
             loadComponent: () =>
@@ -115,6 +119,16 @@ export const routes: Routes = [
             path: 'routes/new',
             loadComponent: () =>
               import('./features/routes/create-route/create-route.component').then((m) => m.CreateRouteComponent),
+          },
+          {
+            path: 'trips',
+            loadComponent: () =>
+              import('./features/trips/trips-page/trips-page.component').then((m) => m.TripsPageComponent),
+          },
+          {
+            path: 'trips/add',
+            loadComponent: () =>
+              import('./features/trips/create-trip/create-trip.component').then((m) => m.CreateTripComponent),
           }
         ]
       },

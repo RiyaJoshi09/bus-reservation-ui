@@ -1,0 +1,19 @@
+<ol>
+    @for (row of rows(); track row.id; let first = $first; let last = $last) {
+    <li [class.start]="first" [class.end]="last">
+        <div class="d-flex justify-content-between gap-3">
+        <div>
+            <div class="fw-semibold">{{ row.area }}</div>
+            <div class="small text-body-secondary">{{ row.city }}</div>
+        </div>
+        <div class="text-end">
+            <div class="fw-semibold">{{ row.label }}</div>
+            @if (row.dayOffset > 0) { <div class="small text-body-secondary">+{{ row.dayOffset }} day</div> }
+            @if (row.fare) { <div class="small">{{ row.fare | currency: 'INR' : 'symbol' : '1.0-2' }}</div>}
+            @if (first) { <div class="small">Departs</div> }
+            @else if (last) { <div class="small">Arrives</div> }
+        </div>
+        </div>
+    </li>
+    }
+</ol>

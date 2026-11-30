@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApprovalStatus, Bus, BusApproval, CreateBusRequest } from '../models/bus.models';
+import { SelectOption } from '../models/select-option.models';
 
 @Injectable({ providedIn: 'root' })
 export class BusService {
@@ -32,6 +33,11 @@ export class BusService {
   setApproval(id: string, status: ApprovalStatus): Observable<string> {
     const body: BusApproval = { approvalStatus: status };
     return this.http.patch(`${this.adminUrl}/${id}`, body, { responseType: 'text' });
+  }
+
+  // search
+  searchApprovedBuses (q: string){
+    return this.http.get<SelectOption[]>(`${this.busUrl}/options`, {params: {q}});
   }
 }
 

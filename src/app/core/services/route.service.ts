@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApprovalStatus } from '../models/bus.models';
 import { BusRoute, CreateRouteRequest, RouteApproval, UpdateRouteRequest } from '../models/route.models';
+import { SelectOption } from '../models/select-option.models';
 
 @Injectable({ providedIn: 'root' })
 export class RouteService {
@@ -33,4 +34,8 @@ export class RouteService {
     const body: RouteApproval = { approvalStatus: status };
     return this.http.patch(`${this.adminBase}/${id}`, body, { responseType: 'text' });
   }
+  // search
+    searchApprovedBuses (q: string){
+      return this.http.get<SelectOption[]>(`${this.base}/options`, {params: {q}});
+    }
 }

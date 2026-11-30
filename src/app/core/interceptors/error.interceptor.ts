@@ -1,42 +1,49 @@
+
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
 import { ErrorResponse } from '../models/auth.models';
 import { AuthService } from '../services/auth.service';
 
+/** With responseType 'text', an error body arrives as a string, so parse it. */
+function readBody(err: HttpErrorResponse): Partial<ErrorResponse> {
+  const body = err.error;
+  if (typeof body === 'string') {
+    try { return JSON.parse(body); }
+    catch { return body.trim() ? { message: body } : {}; }
+  }
+  return body && typeof body === 'object' ? body : {};
+}
+
+/** Only used when the server sent no message of its own. */
+function fallbackMessage(status: number): string {
+  if (status === 0) return 'Cannot reach the server. Check your connection and try again.';
+  if (status === 401) return 'Your session has expired. Please sign in again.';
+  if (status === 403) return 'You do not have permission to do that.';
+  if (status === 404) return 'We could not find what you were looking for.';
+  if (status >= 500) return 'The server ran into a problem. Please try again.';
+  return 'Something went wrong. Please try again.';
+}
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
-  const snackBar = inject(MatSnackBar);
 
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
-      const isAuthEndpoint = req.url.includes('/auth/');
-
-      if (err.status === 0) {
-        snackBar.open('Cannot reach the server. Please try again.', 'Close', {
-          duration: 5000,
-        });
-      } else if (err.status === 401 && !isAuthEndpoint) {
-        // Token expired or invalid on a normal request
-        auth.logout();
-        snackBar.open('Session expired. Please log in again.', 'Close', {
-          duration: 5000,
-        });
+      if (err.status === 401 && !req.url.includes('/auth/')) {
+        auth.logout();                       // keep whatever your logout/redirect already does
       }
 
-      // Always hand components a clean ErrorResponse
-      const apiError: ErrorResponse =
-        err.error && typeof err.error === 'object' && err.error.message
-          ? err.error
-          : {
-              timestamp: new Date().toISOString(),
-              httpStatus: err.status,
-              error: err.statusText,
-              message: 'Something went wrong. Please try again.',
-            };
+      const body = readBody(err);
+      const serverMessage = typeof body.message === 'string' && body.message.trim() ? body.message : null;
 
-      return throwError(() => apiError);
+      const normalised: ErrorResponse = {
+        timestamp: body.timestamp ?? new Date().toISOString(),
+        httpStatus: body.httpStatus ?? err.status,
+        error: body.error ?? err.statusText,
+        message: serverMessage ?? fallbackMessage(err.status),
+      };
+      return throwError(() => normalised);
     })
   );
 };
