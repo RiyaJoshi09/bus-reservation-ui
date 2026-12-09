@@ -1,0 +1,182 @@
+@if (!fromCityId || !toCityId || !travelDate) {
+<div class="alert alert-warning">
+  Please start from the search page so we know your journey.
+  <a routerLink="/search" class="alert-link">Search buses</a>
+</div>
+
+} @else if (loading()) {
+<div class="d-flex justify-content-center py-5"><mat-spinner diameter="40" /></div>
+
+} @else if (loadError()) {
+<div class="alert alert-danger">
+  {{ loadError() }}
+  <a routerLink="/search" class="alert-link">Back to search</a>
+</div>
+
+} @else {
+@if (confirmed(); as tickets) {
+
+<!-- ===== Confirmation ===== -->
+<div class="text-center py-4">
+  <div class="display-3" style="color: var(--color-navy)">✓</div>
+  <h2 class="mb-1">Booking confirmed</h2>
+  <p class="mb-0">Your PNR is <strong class="font-monospace fs-5">{{ tickets[0].pnrNumber }}</strong></p>
+</div>
+
+<div class="border rounded-3 p-3 bg-white mb-3">
+  <div class="fw-semibold">{{ tickets[0].routeName }} · {{ tickets[0].vehicleNumber }}</div>
+  <div class="d-flex flex-wrap justify-content-between gap-2 mt-2">
+    <div>
+      <div class="fw-semibold">{{ tickets[0].boardingCity }}</div>
+      <div class="small text-body-secondary">{{ tickets[0].boardingArea }} · {{ tickets[0].departureTime | date: 'EEE, d
+        MMM, h:mm a' }}</div>
+    </div>
+    <div class="text-md-end">
+      <div class="fw-semibold">{{ tickets[0].droppingCity }}</div>
+      <div class="small text-body-secondary">{{ tickets[0].droppingArea }} · {{ tickets[0].arrivalTime | date: 'EEE, d
+        MMM, h:mm a' }}</div>
+    </div>
+  </div>
+  <hr />
+  @for (t of tickets; track t.id) {
+  <div class="d-flex justify-content-between small py-1">
+    <span>Seat <strong>{{ t.seatNumber }}</strong> · {{ t.passengerName }} ({{ t.passengerAge }})</span>
+    <span class="font-monospace text-body-secondary">{{ t.ticketNumber }}</span>
+  </div>
+  }
+  <hr />
+  <div class="d-flex justify-content-between fw-bold">
+    <span>Total paid</span>
+    <span>{{ paidTotal(tickets) | currency: 'INR' : 'symbol' : '1.0-2' }}</span>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 justify-content-center">
+  <a mat-flat-button routerLink="/bookings">View my bookings</a>
+  <a mat-stroked-button routerLink="/search">Search more buses</a>
+</div>
+} @else {
+@if (data(); as d) {
+
+<div class="row g-4">
+
+  <!-- ===== Left: trip, stops, seats ===== -->
+  <div class="col-12 col-lg-7">
+
+    <div class="mb-3">
+      <h2 class="h4 mb-1" style="color: var(--color-navy)">{{ d.routeName }}</h2>
+      <div>
+        @for (f of facts(d); track f) { <span class="badge text-bg-secondary me-1">{{ f }}</span> }
+      </div>
+    </div>
+
+    <div class="row g-2">
+      <div class="col-12 col-md-6">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Boarding point</mat-label>
+          <mat-select [value]="boardingId()" (selectionChange)="onBoardingChange($event.value)">
+            @for (s of d.boardingPoints; track s.routePointId) {
+            <mat-option [value]="s.routePointId">{{ s.area }}, {{ s.city }} · {{ s.time | date: 'EEE d MMM, h:mm a'
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Dropping point</mat-label>
+          <mat-select [value]="droppingId()" (selectionChange)="onDroppingChange($event.value)">
+            @for (s of droppingOptions(); track s.routePointId) {
+            <mat-option [value]="s.routePointId">{{ s.area }}, {{ s.city }} · {{ s.time | date: 'EEE d MMM, h:mm a'
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <h3 class="h6 mt-2">Choose your seats <span class="text-body-secondary fw-normal">(up to {{ maxSeats }})</span></h3>
+    <app-seat-layout [layout]="d.layout" [capacity]="d.capacity" [booked]="booked()" [selected]="selected()"
+      [disabled]="seatsLoading()" (seatToggled)="toggleSeat($event)" />
+    @if (selected().length > 0) {
+    <p class="mt-2 mb-0">Selected seats: <strong>{{ selected().join(', ') }}</strong></p>
+    }
+  </div>
+
+  <!-- ===== Right: passengers, price, pay ===== -->
+  <div class="col-12 col-lg-5">
+    <div class="sticky-lg-top" style="top: 1rem">
+
+      <h3 class="h6">Passenger details</h3>
+      @if (selected().length === 0) {
+      <p class="text-body-secondary small">Pick a seat to enter the passenger's details.</p>
+      }
+
+      @for (g of passengers.controls; track g.controls.seatNumber.value) {
+      <div class="border rounded-3 p-3 mb-3 bg-white" [formGroup]="g">
+        <div class="fw-semibold mb-2">Seat {{ g.controls.seatNumber.value }}</div>
+        <div class="row g-2">
+          <div class="col-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Full name</mat-label>
+              <input matInput formControlName="name" autocomplete="off" />
+              <mat-error>Enter the passenger's name</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Age</mat-label>
+              <input matInput type="number" min="1" max="120" formControlName="age" />
+              <mat-error>Enter an age (1 to 120)</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Gender</mat-label>
+              <mat-select formControlName="gender">
+                @for (o of genders; track o.value) { <mat-option [value]="o.value">{{ o.label }}</mat-option> }
+              </mat-select>
+              <mat-error>Select a gender</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Mobile number</mat-label>
+              <input matInput type="tel" maxlength="10" formControlName="phone" />
+              <mat-error>Enter a valid 10-digit mobile number</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+      }
+
+      <div class="rounded-3 p-3" style="background: var(--color-cream)">
+        <div class="d-flex justify-content-between"><span>Fare per seat</span>
+          <span>{{ perSeat() | currency: 'INR' : 'symbol' : '1.0-2' }}</span>
+        </div>
+        <div class="d-flex justify-content-between"><span>Seats</span><span>{{ selected().length }}</span></div>
+        <hr class="my-2" />
+        <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span>
+          <span>{{ total() | currency: 'INR' : 'symbol' : '1.0-2' }}</span>
+        </div>
+      </div>
+
+      @if (submitError()) {
+      <div class="alert alert-danger py-2 mt-3 mb-0">{{ submitError() }}</div>
+      }
+
+      <button mat-flat-button class="w-100 mt-3" style="height: 48px"
+        [disabled]="submitting() || selected().length === 0" (click)="pay()">
+        @if (submitting()) { <mat-spinner diameter="22" /> }
+        @else { Pay {{ total() | currency: 'INR' : 'symbol' : '1.0-2' }} &amp; confirm }
+      </button>
+      <p class="small text-body-secondary mt-2 mb-0">
+        Online payment is coming soon. For now, Pay confirms the booking and marks the amount as paid.
+        See the <a routerLink="/help" target="_blank">cancellation policy</a>.
+      </p>
+    </div>
+  </div>
+</div>
+}
+}
+}

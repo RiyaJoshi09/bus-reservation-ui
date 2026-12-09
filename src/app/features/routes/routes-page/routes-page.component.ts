@@ -26,7 +26,7 @@ export class RoutesPageComponent implements OnInit {
   private routeService = inject(RouteService);
   private dialog = inject(MatDialog);
 
-  readonly columns = ['routeName', 'path', 'status', 'updated', 'actions'];
+  readonly columns = ['routeName', 'status', 'updated', 'actions'];
   readonly personName = personName;
   readonly routePath = routePath;
 

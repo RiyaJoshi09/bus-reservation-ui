@@ -9,16 +9,6 @@ import { ErrorResponse } from '../../../core/models/auth.models';
 import { ProviderRegisterRequest } from '../../../core/models/provider.models';
 import { ProviderService } from '../../../core/services/provider.service';
 
-function validRegex(control: AbstractControl): ValidationErrors | null {
-  const value: string = control.value;
-  if (!value) return null; // "required" handles empty
-  try {
-    new RegExp(value);
-    return null;
-  } catch {
-    return { invalidRegex: true };
-  }
-}
 
 @Component({
   selector: 'app-provider-register',
@@ -35,7 +25,7 @@ export class ProviderRegisterComponent {
   form = this.fb.nonNullable.group({
     companyName: ['', [Validators.required, Validators.maxLength(100)]],
     companyEmail: ['', [Validators.required, Validators.email]],
-    pnrRegex: ['', [Validators.required, validRegex]],
+    pnrPrefix: ['', [Validators.required, Validators.maxLength(5), Validators.minLength(2)]],
   });
 
   loading = signal(false);
@@ -51,7 +41,7 @@ export class ProviderRegisterComponent {
     const payload: ProviderRegisterRequest = {
       companyName: v.companyName.trim(),
       companyEmail: v.companyEmail.trim(),
-      pnrRegex: v.pnrRegex, // NOT trimmed: spaces can be meaningful in a regex
+      pnrPrefix: v.pnrPrefix.trim(), 
     };
 
     this.loading.set(true);

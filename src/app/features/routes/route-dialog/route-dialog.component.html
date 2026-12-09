@@ -51,12 +51,17 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  @if (route()?.locked){
+          <span class="small text-body-secondary me-auto">
+            An approved trip uses this route, so it can't be edited or deleted.
+          </span>
+        }
   @switch (mode()) {
     @case ('view') {
       <button mat-button (click)="close()">Close</button>
       @if (canModify()) {
-        <button mat-stroked-button (click)="startDelete()">Delete</button>
-        <button mat-flat-button (click)="startEdit()">Edit route</button>
+        <button mat-stroked-button [disabled]="busy() || route()?.locked" (click)="startDelete()">Delete</button>
+        <button mat-flat-button [disabled]="busy() || route()?.locked" (click)="startEdit()">Edit route</button>
       }
       @if (canReview()) {
         <button mat-stroked-button [disabled]="busy()" (click)="review('REJECTED')">Reject</button>

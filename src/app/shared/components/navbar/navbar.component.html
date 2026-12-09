@@ -10,17 +10,24 @@
   @if (auth.isLoggedIn() && !auth.passwordChangeRequired()) {
   @switch (auth.role()) {
   @case ('SUPER_ADMIN') { <a mat-button routerLink="/admin/providers">Providers</a> }
-  @case ('SUPER_MANAGER') { 
-    <a mat-button routerLink="/super-manager/buses">Buses</a> 
-    <a mat-button routerLink="/super-manager/routes">Routes</a> 
-    <a mat-button routerLink="/super-manager/trips">Trips</a> 
-    <a mat-button routerLink="/super-manager/managers/new">Add manager</a> 
+  @case ('SUPER_MANAGER') {
+  <a mat-button routerLink="/super-manager/buses">Buses</a>
+  <a mat-button routerLink="/super-manager/routes">Routes</a>
+  <a mat-button routerLink="/super-manager/trips">Trips</a>
+  <a mat-button routerLink="/super-manager/bookings">Bookings</a>
+  <a mat-button routerLink="/super-manager/managers/new">Add manager</a>
   }
   @case ('BUS_MANAGER') { <a mat-button routerLink="/buses">My buses</a> }
-  @case ('TRIP_MANAGER') { 
-    <a mat-button routerLink="/trip-manager/routes">Routes</a>
-    <a mat-button routerLink="/trip-manager/trips">Trips</a>
-  }}}
+  @case ('TRIP_MANAGER') {
+  <a mat-button routerLink="/trip-manager/routes">Routes</a>
+  <a mat-button routerLink="/trip-manager/trips">Trips</a>
+  <a mat-button routerLink="/trip-manager/bookings">Bookings</a>
+  }
+  @case ('USER'){
+  <a mat-button routerLink="/bookings">My bookings</a>
+  <a mat-button routerLink="/help">Help</a>
+  }
+  }}
 
   <span class="flex-fill"></span>
   @if (!auth.isLoggedIn()) {

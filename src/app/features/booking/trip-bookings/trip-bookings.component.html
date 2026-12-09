@@ -1,0 +1,112 @@
+<a routerLink=".." class="small text-decoration-none">‹ All trips</a>
+
+@if (loadingTrip()) {
+<div class="d-flex justify-content-center py-5"><mat-spinner diameter="40" /></div>
+} @else {
+@if (trip(); as t) {
+
+<div class="mt-1 mb-3">
+  <h2 class="m-0" style="color: var(--color-navy)">{{ t.routeId.routeName }}</h2>
+  <div class="text-body-secondary">
+    <span class="font-monospace">{{ vehicle(t) }}</span>
+    · {{ scheduleLabel(t) }} · {{ daysLabel(t.journeyDays) }}
+    @if (t.busId?.capacity) { · {{ t.busId.capacity }} seats }
+  </div>
+</div>
+
+<div class="d-flex flex-wrap align-items-start gap-2">
+  <button mat-stroked-button style="height: 56px" (click)="shift(-1)" aria-label="Previous running day"><</button>
+  <mat-form-field appearance="outline">
+    <mat-label>Journey date</mat-label>
+    <input matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilter" [value]="date()"
+      (dateChange)="setDate($event.value)" readonly (click)="picker.open()" />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+  </mat-form-field>
+  <button mat-stroked-button style="height: 56px" (click)="shift(1)" aria-label="Next running day">></button>
+
+  <mat-slide-toggle class="ms-md-3 mt-md-3" [checked]="showCancelled()" (change)="showCancelled.set($event.checked)">
+    Show cancelled tickets
+  </mat-slide-toggle>
+</div>
+<p class="small text-body-secondary">
+  Only the days this trip runs can be chosen. The date is the day the trip leaves its first stop,
+  so a night trip that crosses midnight stays under the day it started.
+</p>
+
+@if (errorMessage()) {
+<div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (loading()) {
+<div class="d-flex justify-content-center py-5"><mat-spinner diameter="40" /></div>
+} @else if (bookings().length === 0 && !errorMessage()) {
+<p class="text-center text-body-secondary py-5">No bookings on this date yet.</p>
+} @else if (bookings().length > 0) {
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="rounded-3 p-3 text-center" style="background: var(--color-cream)">
+      <div class="h4 m-0">{{ summary().tickets }}</div>
+      <div class="small">Tickets booked</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="rounded-3 p-3 text-center" style="background: var(--color-cream)">
+      <div class="h4 m-0">{{ summary().cancelled }}</div>
+      <div class="small">Cancelled</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="rounded-3 p-3 text-center" style="background: var(--color-cream)">
+      <div class="h4 m-0">{{ summary().amount | currency: 'INR' : 'symbol' : '1.0-0' }}</div>
+      <div class="small">Fares (excluding cancelled)</div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive border rounded-3 bg-white">
+  <table mat-table [dataSource]="visible()" class="w-100">
+    <ng-container matColumnDef="seat">
+      <th mat-header-cell *matHeaderCellDef>Seat</th>
+      <td mat-cell *matCellDef="let b" class="fw-semibold">{{ b.seatNumber }}</td>
+    </ng-container>
+    <ng-container matColumnDef="passenger">
+      <th mat-header-cell *matHeaderCellDef>Passenger</th>
+      <td mat-cell *matCellDef="let b">{{ b.passengerName }}
+        <div class="small text-body-secondary">{{ b.passengerAge }} · {{ b.passengerGender }}</div>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="phone">
+      <th mat-header-cell *matHeaderCellDef>Phone</th>
+      <td mat-cell *matCellDef="let b" class="font-monospace">{{ b.passengerPhone }}</td>
+    </ng-container>
+    <ng-container matColumnDef="stops">
+      <th mat-header-cell *matHeaderCellDef>Journey</th>
+      <td mat-cell *matCellDef="let b">
+        {{ b.boardingCity }} <span class="small text-body-secondary">({{ b.departureTime | date: 'h:mm a' }})</span>
+        → {{ b.droppingCity }} <span class="small text-body-secondary">({{ b.arrivalTime | date: 'h:mm a' }})</span>
+        <div class="small text-body-secondary">{{ b.boardingArea }} → {{ b.droppingArea }}</div>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="pnr">
+      <th mat-header-cell *matHeaderCellDef>PNR</th>
+      <td mat-cell *matCellDef="let b" class="font-monospace small">{{ b.pnrNumber }}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let b"><span [class]="badgeClass(b.ticketStatus)">{{ statusLabel(b.ticketStatus)
+          }}</span></td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+</div>
+}
+
+} @else if (errorMessage()) {
+<div class="alert alert-danger mt-3">{{ errorMessage() }}</div>
+}
+
+}

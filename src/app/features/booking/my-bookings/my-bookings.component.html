@@ -1,0 +1,97 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="m-0">My bookings</h2>
+  <mat-button-toggle-group [value]="filter()" (change)="filter.set($event.value)" aria-label="Filter tickets">
+    <mat-button-toggle value="ALL">All ({{ counts().ALL }})</mat-button-toggle>
+    <mat-button-toggle value="ACTIVE">Active ({{ counts().ACTIVE }})</mat-button-toggle>
+    <mat-button-toggle value="INACTIVE">Inactive ({{ counts().INACTIVE }})</mat-button-toggle>
+    <mat-button-toggle value="CANCELLED">Cancelled ({{ counts().CANCELLED }})</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (loading()) {
+  <div class="d-flex justify-content-center py-5"><mat-spinner diameter="40" /></div>
+} @else if (errorMessage()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span>{{ errorMessage() }}</span>
+    <button mat-button (click)="load()">Retry</button>
+  </div>
+} @else if (groups().length === 0) {
+  <div class="text-center py-5">
+    <p class="text-body-secondary">
+      {{ counts().ALL === 0 ? 'You have no bookings yet.' : 'No tickets in this category.' }}
+    </p>
+    <a mat-flat-button routerLink="/search">Search buses</a>
+  </div>
+} @else {
+
+  @for (g of groups(); track g.pnr) {
+    <article class="border rounded-3 mb-3 overflow-hidden" style="background: var(--color-cream); " >
+
+      <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2"
+              style="background: var(--color-sky-blue)">
+        <div>
+          <span class="fw-semibold">{{ g.first.routeName }}</span>
+          <span class="text-body-secondary"> · {{ g.first.vehicleNumber }} · {{ g.first.busType }}</span>
+        </div>
+        <span class="small">PNR <strong class="font-monospace">{{ g.pnr }}</strong></span>
+      </header>
+
+      <div class="px-3 pt-3">
+        <div class="d-flex flex-wrap justify-content-between gap-3">
+          <div>
+            <div class="fw-semibold">{{ g.first.boardingCity }}</div>
+            <div class="small text-body-secondary">{{ g.first.boardingArea }}</div>
+            <div class="small">{{ g.first.departureTime | date: 'EEE, d MMM y, h:mm a' }}</div>
+          </div>
+          <div class="text-md-end">
+            <div class="fw-semibold">{{ g.first.droppingCity }}</div>
+            <div class="small text-body-secondary">{{ g.first.droppingArea }}</div>
+            <div class="small">{{ g.first.arrivalTime | date: 'EEE, d MMM y, h:mm a' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive px-3 pb-3 mt-2">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr class="small text-body-secondary">
+              <th>Seat</th><th>Passenger</th><th>Ticket no.</th><th>Fare</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of g.tickets; track t.id) {
+              <tr>
+                <td class="fw-semibold">{{ t.seatNumber }}</td>
+                <td>{{ t.passengerName }}<div class="small text-body-secondary">{{ t.passengerAge }} · {{ t.passengerGender }}</div></td>
+                <td class="font-monospace small">{{ t.ticketNumber }}</td>
+                <td>{{ t.totalPrice | currency: 'INR' : 'symbol' : '1.0-2' }}</td>
+                <td>
+                  <span class="badge" [class]="'badge ' + badge[t.ticketStatus]">{{ label[t.ticketStatus] }}</span>
+                  @if (t.ticketStatus === 'INACTIVE') {
+                    <div class="small text-body-secondary">Journey over</div>
+                  }
+                  @if (t.ticketStatus === 'CANCELLED') {
+                    <div class="small text-body-secondary">
+                      @if (t.refundAmount) { Refunded {{ t.refundAmount | currency: 'INR' : 'symbol' : '1.0-2' }} }
+                      @else { No refund }
+                    </div>
+                  }
+                </td>
+                <td class="text-end">
+                  @if (t.ticketStatus === 'ACTIVE') {
+                    <button mat-stroked-button (click)="cancel(t)">Cancel</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="d-flex justify-content-between small text-body-secondary px-3 py-2 border-top">
+        <span>Booked {{ g.first.bookedAt | date: 'd MMM y, h:mm a' }}</span>
+        <span>Total {{ g.total | currency: 'INR' : 'symbol' : '1.0-2' }}</span>
+      </footer>
+    </article>
+  }
+}

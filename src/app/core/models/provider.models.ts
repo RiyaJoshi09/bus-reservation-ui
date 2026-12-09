@@ -4,7 +4,7 @@ export type AgreementStatus = 'PENDING' | 'ACTIVE' | 'INACTIVE';
 export interface ProviderRegisterRequest {
   companyName: string;
   companyEmail: string;
-  pnrRegex: string;
+  pnrPrefix: string;
 }
 
 export interface ProviderApproval {

@@ -1,1 +1,218 @@
-<p>search works!</p>
+<!-- Hero -->
+<section class="hero" [class.compact]="searched() || loading()">
+  <div class="hero-copy">
+    <h1 class="display-5">Your next journey,<br /><span class="accent">booked in minutes</span></h1>
+    <p class="lead mt-3 mb-0">
+      Compare buses across cities, see the real fare and the seats left, and book your seat.
+    </p>
+  </div>
+
+  <svg class="hero-route" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 50 C 200 5, 400 70, 600 35 S 1000 5, 1200 40" fill="none"
+          stroke="#FDF0D5" stroke-width="3" stroke-dasharray="10 10" />
+    <circle cx="0" cy="50" r="7" fill="#FDF0D5" />
+    <circle cx="1200" cy="40" r="7" fill="#C1121F" />
+  </svg>
+</section>
+
+<!-- Search card -->
+<section class="search-card">
+  <form [formGroup]="form" (ngSubmit)="search()">
+    <div class="row g-2 align-items-start">
+
+      <div class="col-12 col-md">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>From</mat-label>
+          <input matInput formControlName="origin" [matAutocomplete]="fromAuto" autocomplete="off" />
+          <mat-autocomplete #fromAuto="matAutocomplete" [displayWith]="displayCity">
+            @for (c of originCities(); track c.id) {
+              <mat-option [value]="c">{{ cityLabel(c) }}</mat-option>
+            }
+          </mat-autocomplete>
+          @if (form.controls.origin.hasError('required')) {
+            <mat-error>Choose where you start</mat-error>
+          } @else if (form.controls.origin.hasError('mustSelect')) {
+            <mat-error>Pick a city from the list</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 col-md-auto text-center pt-md-2">
+        <button mat-stroked-button type="button" class="swap-btn" (click)="swap()" aria-label="Swap cities">⇄</button>
+      </div>
+
+      <div class="col-12 col-md">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>To</mat-label>
+          <input matInput formControlName="destination" [matAutocomplete]="toAuto" autocomplete="off" />
+          <mat-autocomplete #toAuto="matAutocomplete" [displayWith]="displayCity">
+            @for (c of destinationCities(); track c.id) {
+              <mat-option [value]="c">{{ cityLabel(c) }}</mat-option>
+            }
+          </mat-autocomplete>
+          @if (form.controls.destination.hasError('required')) {
+            <mat-error>Choose where you are going</mat-error>
+          } @else if (form.controls.destination.hasError('mustSelect')) {
+            <mat-error>Pick a city from the list</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 col-md-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Travel date</mat-label>
+          <input matInput [matDatepicker]="picker" [min]="today" formControlName="date"
+                 readonly (click)="picker.open()" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-datepicker #picker />
+          <mat-error>Pick a travel date</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 col-md-auto pt-md-1">
+        <button mat-flat-button type="submit" class="w-100" style="height: 56px" [disabled]="loading()">
+          @if (loading()) { <mat-spinner diameter="22" /> } @else { Search buses }
+        </button>
+      </div>
+    </div>
+
+    @if (form.hasError('sameCity') && form.touched) {
+      <div class="small pb-2" style="color: var(--color-dark-red)">From and To must be different cities.</div>
+    }
+  </form>
+</section>
+
+<!-- Content below the card -->
+<div class="mt-4">
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-5"><mat-spinner diameter="40" /></div>
+
+  } @else if (searched()) {
+
+    @if (rows().length === 0) {
+      <div class="text-center py-5">
+        <div class="display-6 mb-2">🚌</div>
+        <p class="h5 mb-1">No buses found for this day</p>
+        <p class="text-body-secondary">Try another date, or check the cities.</p>
+      </div>
+    } @else {
+      <p class="text-body-secondary mb-3">
+        {{ rows().length }} bus{{ rows().length === 1 ? '' : 'es' }} found
+      </p>
+
+      @for (r of rows(); track r.tripId) {
+        <article class="result mb-3">
+          <div class="row g-3 align-items-center">
+
+            <div class="col-12 col-md-4">
+              <div class="route-name">{{ r.routeName }}</div>
+              <div class="mt-2">
+                @for (f of r.facts; track f) { <span class="badge text-bg-secondary me-1">{{ f }}</span> }
+              </div>
+            </div>
+
+            <div class="col-12 col-md-5">
+              <div class="d-flex align-items-center gap-2">
+                <div>
+                  <div class="time">{{ r.sourceTime | date: 'h:mm a' }}</div>
+                  <div class="small text-body-secondary">{{ r.sourceCity }}</div>
+                </div>
+                <div class="track"><span class="dur">{{ r.duration }} hr</span></div>
+                <div class="text-end">
+                  <div class="time">{{ r.destinationTime | date: 'h:mm a' }}</div>
+                  <div class="small text-body-secondary">
+                    {{ r.destinationCity }}
+                    @if (r.dayDiff > 0) { <span>(+{{ r.dayDiff }} day)</span> }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-3 text-md-end">
+              <div class="fare">{{ r.fare | currency: 'INR' : 'symbol' : '1.0-2' }}</div>
+              <div class="small my-2">
+                @if (r.availableSeats === 0) {
+                  <span class="badge text-bg-danger">Sold out</span>
+                } @else if (r.availableSeats <= 5) {
+                  <span class="badge text-bg-warning">Only {{ r.availableSeats }} left</span>
+                } @else {
+                  <span class="text-body-secondary">{{ r.availableSeats }} seats left</span>
+                }
+              </div>
+              @if (r.availableSeats > 0) {
+                <a mat-flat-button [routerLink]="['/book', r.tripId]" [queryParams]="bookParams()">Book now</a>
+              } @else {
+                <button mat-flat-button disabled>Book now</button>
+              }
+            </div>
+
+          </div>
+        </article>
+      }
+    }
+
+  } @else {
+
+    <!-- Landing content, shown until the first search -->
+    <section class="mt-5">
+      <h2 class="section-title h3 text-center mb-4">Why travel with us</h2>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <div class="tile">
+            <div class="badge-icon">₹</div>
+            <h3 class="h5">Clear fares</h3>
+            <p class="mb-0 text-body-secondary">You see the exact fare for your stretch, from your boarding city to your drop city, before you book.</p>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="tile">
+            <div class="badge-icon">💺</div>
+            <h3 class="h5">Live seat availability</h3>
+            <p class="mb-0 text-body-secondary">Seats left are shown for your exact journey, so you only pick buses that still have room.</p>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="tile">
+            <div class="badge-icon">✓</div>
+            <h3 class="h5">Verified operators</h3>
+            <p class="mb-0 text-body-secondary">Every bus and route is reviewed and approved by the operator's manager before it appears here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps mt-5 text-center">
+      <h2 class="section-title h4 mb-4">Book in three steps</h2>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <div class="step-num">1</div>
+          <div class="fw-semibold">Search</div>
+          <div class="small text-body-secondary">Pick your cities and travel date.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="step-num">2</div>
+          <div class="fw-semibold">Choose a bus</div>
+          <div class="small text-body-secondary">Compare times, fares and bus type.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="step-num">3</div>
+          <div class="fw-semibold">Book your seat</div>
+          <div class="small text-body-secondary">Sign in and confirm your seats.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partner mt-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 class="h4 mb-1">Run a bus company?</h2>
+        <p class="mb-0" style="color: var(--color-cream)">Register your company and put your buses in front of passengers.</p>
+      </div>
+      <a class="btn btn-cream btn-lg" routerLink="/provider/register">Become a partner</a>
+    </section>
+  }
+</div>

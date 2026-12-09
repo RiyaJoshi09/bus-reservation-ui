@@ -38,3 +38,7 @@ html {
 
 html, body { height: 100%; }
 body { margin: 0; background-color: var(--color-cream); color: var(--color-navy);}
+
+.cdk-overlay-container {
+  z-index: 2000;
+}

@@ -6,6 +6,20 @@ const placeholder = () =>
     (m) => m.PlaceholderComponent
   );
 
+  const bookingRoutes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./features/booking/manager-trips/manager-trips.component').then((m) => m.ManagerTripsComponent),
+  },
+  {
+    path: ':tripId',
+    loadComponent: () =>
+      import('./features/booking/trip-bookings/trip-bookings.component').then((m) => m.TripBookingsComponent),
+  },
+];
+
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -34,17 +48,17 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'search' },
       {
-        path: 'search', 
+        path: 'search',
         canActivate: [customerOrGuestGuard],
         loadComponent: () =>
           import('./features/bus-search/search/search.component').then((m) => m.SearchComponent),
       },
-      {
-        path: 'book/:tripId', // PROTECTED: login required, USER only
-        canActivate: [authGuard, roleGuard(['USER'])],
-        loadComponent: placeholder,
-        data: { title: 'Book ticket' },
-      },
+      // {
+      //   path: 'book/:tripId', // PROTECTED: login required, USER only
+      //   canActivate: [authGuard, roleGuard(['USER'])],
+      //   loadComponent: placeholder,
+      //   data: { title: 'Book ticket' },
+      // },
       {
         path: 'provider/register', // PUBLIC
         loadComponent: () =>
@@ -73,7 +87,7 @@ export const routes: Routes = [
           { path: '', pathMatch: 'full', redirectTo: 'managers/new' },
           {
             path: 'buses',
-            loadComponent: () => 
+            loadComponent: () =>
               import('./features/super-manager/bus-approvals/bus-approvals.component').then(
                 (m) => m.BusApprovalsComponent
               ),
@@ -94,7 +108,8 @@ export const routes: Routes = [
               import('./features/super-manager/create-manager/create-manager.component').then(
                 (m) => m.CreateManagerComponent
               ),
-          }
+          },
+          { path: 'bookings', children: bookingRoutes }
         ],
       },
       {
@@ -103,10 +118,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/profile/profile-page/profile-page.component').then((m) => m.ProfilePageComponent),
       },
-      { path: 'trip-manager',
-        canActivate: [authGuard, roleGuard(['TRIP_MANAGER'])], 
+      {
+        path: 'trip-manager',
+        canActivate: [authGuard, roleGuard(['TRIP_MANAGER'])],
         children: [
-          {path: '',
+          {
+            path: '',
             pathMatch: 'full',
             redirectTo: 'routes'
           },
@@ -129,16 +146,18 @@ export const routes: Routes = [
             path: 'trips/add',
             loadComponent: () =>
               import('./features/trips/create-trip/create-trip.component').then((m) => m.CreateTripComponent),
-          }
+          },
+          { path: 'bookings', children: bookingRoutes }
         ]
       },
-      { path: 'buses',
-        canActivate: [authGuard, roleGuard(['BUS_MANAGER'])], 
+      {
+        path: 'buses',
+        canActivate: [authGuard, roleGuard(['BUS_MANAGER'])],
         children: [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: () => 
+            loadComponent: () =>
               import('./features/buses/bus-dashboard/bus-dashboard.component').then(
                 (m) => m.BusDashboardComponent
               ),
@@ -151,7 +170,22 @@ export const routes: Routes = [
               )
           }
         ]
-      }
+      },
+      {
+        path: 'book/:tripId',
+        canActivate: [authGuard, roleGuard(['USER'])],
+        loadComponent: () => import('./features/booking/book-trip/book-trip.component').then((m) => m.BookTripComponent),
+      },
+      {
+        path: 'bookings',
+        canActivate: [authGuard, roleGuard(['USER'])],
+        loadComponent: () => import('./features/booking/my-bookings/my-bookings.component').then((m) => m.MyBookingsComponent),
+      },
+      {
+        path: 'help',
+        loadComponent: () => import('./features/help/help-page/help-page.component').then((m) => m.HelpPageComponent),
+      },
+
     ]
   },
   { path: '**', redirectTo: 'search' },

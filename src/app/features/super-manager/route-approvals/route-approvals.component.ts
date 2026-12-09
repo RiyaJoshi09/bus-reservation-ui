@@ -26,7 +26,7 @@ export class RouteApprovalsComponent implements OnInit {
   private routeService = inject(RouteService);
   private dialog = inject(MatDialog);
 
-  readonly columns = ['routeName', 'path', 'createdBy', 'status', 'actions'];
+  readonly columns = ['routeName', 'createdBy', 'status', 'actions'];
   readonly personName = personName;
   readonly routePath = routePath;
 

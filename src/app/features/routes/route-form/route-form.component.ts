@@ -10,7 +10,7 @@ import { LocationOption } from '../../../core/models/location.models';
 import { parseDuration, toIsoDuration } from '../../../core/utils/duration.utils';
 import { sortedPoints } from '../../../core/utils/route.utils';
 import { integerValidator } from '../../../core/validators/bus.validators';
-import { minPoints, uniqueAreas } from '../../../core/validators/route.validators';
+import { increasingFromStart, minPoints, uniqueAreas } from '../../../core/validators/route.validators';
 import { LocationPickerComponent, buildLocationGroup, toRoutePointLocation} from '../../../shared/components/location/location-picker.component';
 
 interface PointSeed {
@@ -48,7 +48,7 @@ export class RouteFormComponent implements OnInit {
 
   submitted = signal(false);
 
-  points = new FormArray<PointGroup>([], { validators: [minPoints(2), uniqueAreas] });
+  points = new FormArray<PointGroup>([], { validators: [minPoints(2), uniqueAreas, increasingFromStart] });
   form = this.fb.group({
     routeName: ['', [Validators.required, Validators.maxLength(100)]],
     points: this.points,

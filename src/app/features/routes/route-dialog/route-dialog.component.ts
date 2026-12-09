@@ -69,8 +69,8 @@ export class RouteDialogComponent {
     this.dialogRef.close(this.changed);
   }
 
-  startEdit(): void { this.actionError.set(''); this.mode.set('edit'); }
-  startDelete(): void { this.actionError.set(''); this.mode.set('delete'); }
+  startEdit(): void { if (this.route()?.locked) return; this.actionError.set(''); this.mode.set('edit'); }
+  startDelete(): void { if (this.route()?.locked) return; this.actionError.set(''); this.mode.set('delete'); }
   backToView(): void { this.actionError.set(''); this.mode.set('view'); }
 
   onSave(req: UpdateRouteRequest): void {

@@ -56,3 +56,5 @@ export function busFacts(b: Partial<BusSummary> | null | undefined): string[] {
   if (b.capacity != null) facts.push(`${b.capacity} seats`);
   return facts;
 }
+
+export const tripVehicle = (t: Trip): string => t.busId.vehicleNumber || '-' ;

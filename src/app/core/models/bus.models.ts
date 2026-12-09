@@ -1,4 +1,4 @@
-export type Layout = 'TWO_ONE' | 'TWO_TWO' | 'THREE_TWO';
+export type Layout = 'ONE_TWO' | 'TWO_TWO' | 'TWO_THREE';
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface AdminSummary {

@@ -43,6 +43,7 @@ export interface BusRoute {
   updatedBy: AdminSummary | null;
   updatedAt: string | null;
   routePoints: RoutePoint[];
+  locked?: boolean;
 }
 
 export interface CreateRouteRequest {

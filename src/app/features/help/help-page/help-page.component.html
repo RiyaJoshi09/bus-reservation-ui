@@ -1,0 +1,71 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+    <h2 class="mb-1" style="color: var(--color-navy)">Help and booking guidelines</h2>
+    <p class="text-body-secondary">Everything you need to know about booking, travelling and cancelling.</p>
+
+    <mat-accordion multi>
+
+      <mat-expansion-panel expanded>
+        <mat-expansion-panel-header><mat-panel-title>How to book a ticket</mat-panel-title></mat-expansion-panel-header>
+        <ol class="mb-0">
+          <li>Choose your starting city, destination and travel date on the home page, then press <strong>Search buses</strong>.</li>
+          <li>Compare buses by time, fare, bus type and seats left, then press <strong>Book now</strong>. You will be asked to sign in if you haven't.</li>
+          <li>Pick your boarding and dropping points.</li>
+          <li>Choose your seats on the seat layout and enter each passenger's details.</li>
+          <li>Press <strong>Pay</strong>. You will get a PNR and your tickets appear under <strong>My bookings</strong>.</li>
+        </ol>
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header><mat-panel-title>Seats and passengers</mat-panel-title></mat-expansion-panel-header>
+        <ul class="mb-0">
+          <li>You can book up to {{ maxSeats }} seats in one booking.</li>
+          <li>Each seat needs the passenger's name, age, gender and mobile number.</li>
+          <li>A seat taken for part of the route can still be free for another part, so the seat layout shows what is free for <em>your</em> boarding and dropping points.</li>
+          <li>Seats marked as booked cannot be selected. If someone books a seat while you are choosing, you will be told and can pick another one.</li>
+        </ul>
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header><mat-panel-title>How far ahead can I book?</mat-panel-title></mat-expansion-panel-header>
+        Bookings open {{ windowDays }} days ahead. Dates further away cannot be booked yet. Please check again closer to your travel date.
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header><mat-panel-title>Payment</mat-panel-title></mat-expansion-panel-header>
+        The full fare is paid when you book, and your seats are confirmed once the payment is done. The fare you see
+        is the fare between your boarding and dropping points.
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header><mat-panel-title>Cancellation and refunds</mat-panel-title></mat-expansion-panel-header>
+        <p>Every seat is a separate ticket, so you can cancel one passenger without cancelling the others. The refund depends on how long is left before the bus reaches your boarding point:</p>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>When you cancel</th><th>Refund</th><th>Deduction</th></tr></thead>
+            <tbody>
+              @for (t of tiers; track t.when) {
+                <tr><td>{{ t.when }}</td><td class="fw-semibold">{{ t.refund }}</td><td>{{ t.cut }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="small text-body-secondary mb-0">You see the exact refund before you confirm. A ticket cannot be cancelled after the bus has left.</p>
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header><mat-panel-title>What do the ticket statuses mean?</mat-panel-title></mat-expansion-panel-header>
+        <ul class="mb-0">
+          <li><span class="badge text-bg-success">Active</span> Your seat is confirmed and the journey is still ahead.</li>
+          <li><span class="badge text-bg-secondary">Inactive</span> The journey has already happened.</li>
+          <li><span class="badge text-bg-danger">Cancelled</span> The ticket was cancelled. Any refund is shown next to it.</li>
+        </ul>
+      </mat-expansion-panel>
+
+    </mat-accordion>
+
+    <div class="text-center mt-4">
+      <a mat-flat-button routerLink="/search">Search buses</a>
+    </div>
+  </div>
+</div>
