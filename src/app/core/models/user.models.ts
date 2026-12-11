@@ -14,11 +14,13 @@ export interface UserProfile {
   username: string;
   name: string;
   email: string;
-  phone: string;
-  birthday: string;
-  gender: string;
-  stateOfResidence: string;
+  phone: string | null;
+  birthday: string | null;
+  gender: string | null;
+  stateOfResidence: string | null;
+  authProvider?: 'LOCAL' | 'GOOGLE';
 }
+
 
 export interface UserProfileUpdate {
   name: string;

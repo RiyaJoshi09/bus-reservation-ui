@@ -15,12 +15,13 @@ import { ProfileService } from '../../../core/services/profile.service';
 import { roleLabel } from '../../../core/utils/role.utils';
 import { DeleteAccountCardComponent } from '../../../shared/components/delete-account-card/delete-account-card.component';
 import { ProfileFieldComponent } from '../../../shared/components/profile-field/profile-field.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-admin-profile',
   imports: [
     ReactiveFormsModule, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule,
-    MatProgressSpinnerModule, ProfileFieldComponent, DeleteAccountCardComponent,
+    MatProgressSpinnerModule, ProfileFieldComponent, DeleteAccountCardComponent, MatIconModule
   ],
   templateUrl: './admin-profile.component.html',
 })

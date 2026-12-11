@@ -6,6 +6,8 @@ import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, Role } from '../models/auth.models';
 import { stripRolePrefix } from '../utils/role.utils';
 
+declare const google: any;
+
 const STORAGE_KEY = 'bus_session';
 
 const ROLE_HOME: Record<Role, string> = {
@@ -44,6 +46,13 @@ export class AuthService {
   );
 }
 
+  loginWithGoogle(idToken: string): Observable<AuthResponse>{
+    return this.http.post<AuthResponse>(`${this.baseUrl}/google`, {idToken}).pipe(
+      map((res) => ({ ...res, role: stripRolePrefix(res.role) })),
+      tap((res) => this.saveSession(res)),
+    );
+  }
+
   changePassword(oldPassword: string, newPassword: string): Observable<unknown> {
     const username = this._session()?.username;
     return this.http.post(`${this.baseUrl}/change-password`, {
@@ -57,6 +66,7 @@ export class AuthService {
     localStorage.removeItem(STORAGE_KEY);
     this._session.set(null);
     this.router.navigateByUrl('/login');
+    if(typeof google !== 'undefined') google.accounts.id.disableAutoSelect();
   }
 
   landingUrl(): string {

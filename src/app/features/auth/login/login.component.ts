@@ -10,12 +10,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ErrorResponse } from '../../../core/models/auth.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
+import { GoogleButtonComponent } from '../../../shared/components/google-button/google-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   imports: [
     ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink
+    MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink, GoogleButtonComponent
   ],
   templateUrl: './login.component.html',
 })
@@ -33,6 +35,18 @@ export class LoginComponent {
   hidePassword = signal(true);
   loading = signal(false);
   errorMessage = signal('');
+
+  onGoogle(idToken: string): void {
+  this.loading.set(true);
+  this.errorMessage.set('');
+  this.auth.loginWithGoogle(idToken)
+    .pipe(finalize(() => this.loading.set(false)))
+    .subscribe({
+      next: () => this.router.navigateByUrl(this.auth.landingUrl()),
+      error: (err: ErrorResponse) => this.errorMessage.set(err.message),
+    });
+}
+
 
   submit(): void {
     if (this.form.invalid) {

@@ -1,5 +1,5 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -20,13 +20,15 @@ import { ProfileService } from '../../../core/services/profile.service';
 import { fromLocalDateString, toLocalDateString } from '../../../core/utils/date.utils';
 import { DeleteAccountCardComponent } from '../../../shared/components/delete-account-card/delete-account-card.component';
 import { ProfileFieldComponent } from '../../../shared/components/profile-field/profile-field.component';
+import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-user-profile',
   imports: [
     ReactiveFormsModule, DatePipe, TitleCasePipe, MatCardModule, MatButtonModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatDatepickerModule, MatProgressSpinnerModule,
-    ProfileFieldComponent, DeleteAccountCardComponent,
+    ProfileFieldComponent, DeleteAccountCardComponent, RouterLink, MatIconModule
   ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './user-profile.component.html',
@@ -42,6 +44,21 @@ export class UserProfileComponent implements OnInit {
   readonly today = new Date();
 
   profile = signal<UserProfile | null>(null);
+
+  missingFields = computed(() => {
+  const p = this.profile();                          
+  if (!p) return [];
+  const missing: string[] = [];
+  if (!p.phone) missing.push('phone number');
+  if (!p.birthday) missing.push('date of birth');
+  if (!p.gender) missing.push('gender');
+  if (!p.stateOfResidence) missing.push('state');
+  return missing;
+});
+
+canChangePassword = computed(() => this.profile()?.authProvider !== 'GOOGLE');
+
+
   loading = signal(true);
   loadError = signal('');
   editing = signal(false);
@@ -75,10 +92,10 @@ export class UserProfileComponent implements OnInit {
     if (!p) return;
     this.form.reset({
       name: p.name,
-      phone: p.phone,
-      birthday: fromLocalDateString(p.birthday),
-      gender: p.gender,
-      stateOfResidence: p.stateOfResidence,
+      phone: p.phone ?? '',
+      birthday: fromLocalDateString(p.birthday) ? fromLocalDateString(p.birthday) : null,
+      gender: p.gender ?? '',
+      stateOfResidence: p.stateOfResidence ?? '',
     });
     this.saveError.set('');
     this.editing.set(true);

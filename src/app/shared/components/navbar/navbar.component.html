@@ -3,9 +3,9 @@
     Bus Reservation
   </a>
   <span class="ms-3"></span>
-  @if (showSearch()){
+  <!-- @if (showSearch()){
   <a mat-button routerLink="/search" class="ms-3">Search buses</a>
-  }
+  } -->
 
   @if (auth.isLoggedIn() && !auth.passwordChangeRequired()) {
   @switch (auth.role()) {

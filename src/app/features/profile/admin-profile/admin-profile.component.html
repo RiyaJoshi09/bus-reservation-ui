@@ -15,6 +15,11 @@
             <app-profile-field label="Company" [value]="p.busServiceProvider" />
         </div>
         <button mat-flat-button (click)="startEdit()">Edit profile</button>
+
+        <a mat-stroked-button routerLink="/change-password">
+            <mat-icon>lock</mat-icon> Change password
+        </a>
+
         } @else {
         <form [formGroup]="form" (ngSubmit)="save()">
             <p class="small text-body-secondary">Email, role and company cannot be changed here.</p>
@@ -69,4 +74,4 @@
     <span>{{ loadError() }}</span>
     <button mat-button (click)="load()">Retry</button>
 </div>
-} 
+}

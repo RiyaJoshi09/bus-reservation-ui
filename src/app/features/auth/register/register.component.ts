@@ -19,13 +19,14 @@ import { UserService } from '../../../core/services/user.service';
 import { toLocalDateString } from '../../../core/utils/date.utils';
 import { matchesField } from '../../../core/validators/match.validator';
 import { PHONE_PATTERN, USERNAME_PATTERN } from '../../../core/constants/patterns';
+import { GoogleButtonComponent } from '../../../shared/components/google-button/google-button.component';
 
 @Component({
   selector: 'app-register',
   imports: [
     ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatDatepickerModule, MatButtonModule, MatIconModule,
-    MatProgressSpinnerModule,
+    MatProgressSpinnerModule, GoogleButtonComponent
   ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './register.component.html',
