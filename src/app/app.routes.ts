@@ -78,6 +78,7 @@ export const routes: Routes = [
                 (m) => m.ProviderApprovalsComponent
               ),
           },
+          { path: 'states', loadComponent: () => import('./features/super-admin/states/states.component').then(m => m.StatesComponent) },
         ],
       },
       {

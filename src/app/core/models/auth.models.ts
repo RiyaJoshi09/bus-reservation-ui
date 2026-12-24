@@ -29,3 +29,10 @@ export interface ErrorResponse {
   error: string;
   message: string;
 }
+
+export interface Session {
+  token : string;
+  username: string;
+  role: Role;
+  passwordChangeRequired: boolean
+}

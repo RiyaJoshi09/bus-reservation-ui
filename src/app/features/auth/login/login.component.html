@@ -7,47 +7,58 @@
           <mat-card-subtitle>Sign in to continue</mat-card-subtitle>
         </mat-card-header>
 
+        @if (providerInactive) {
+        <div class="alert alert-warning d-flex gap-2" role="alert">
+          <mat-icon>block</mat-icon>
+          <div>You were signed out because your company's partnership is inactive.
+            Please contact the platform administrator.</div>
+        </div>
+        }
+
+        @if (reason === 'expired'){
+          <div class="alert alert-info" role="alert">Your session has expired. Please sign in again.</div>
+        }
+
         <mat-card-content>
           <form [formGroup]="form" (ngSubmit)="submit()" class="d-flex flex-column gap-2">
             <mat-form-field appearance="outline">
               <mat-label>Username</mat-label>
               <input matInput formControlName="username" autocomplete="username" />
               @if (form.controls.username.hasError('required')) {
-                <mat-error>Username is required</mat-error>
+              <mat-error>Username is required</mat-error>
               }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Password</mat-label>
-              <input matInput formControlName="password"
-                     [type]="hidePassword() ? 'password' : 'text'"
-                     autocomplete="current-password" />
-              <button mat-icon-button matSuffix type="button"
-                      (click)="hidePassword.set(!hidePassword())">
+              <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'"
+                autocomplete="current-password" />
+              <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
                 <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
               @if (form.controls.password.hasError('required')) {
-                <mat-error>Password is required</mat-error>
+              <mat-error>Password is required</mat-error>
               }
             </mat-form-field>
 
             @if (errorMessage()) {
-              <div class="alert alert-danger py-2 mb-0">{{ errorMessage() }}</div>
+            <div class="alert alert-danger py-2 mb-0">{{ errorMessage() }}</div>
             }
 
             <button mat-flat-button type="submit" [disabled]="loading()">
               @if (loading()) {
-                <mat-spinner diameter="20" />
+              <mat-spinner diameter="20" />
               } @else {
-                Sign in
+              Sign in
               }
             </button>
             <p class="text-center mt-3 mb-0">New here? <a routerLink="/register">Create an account</a></p>
 
-<div class="d-flex align-items-center my-3">
-  <hr class="flex-grow-1" /><span class="px-2 text-body-secondary small">or</span><hr class="flex-grow-1" />
-</div>
-<app-google-button (signedIn)="onGoogle($event)" />
+            <div class="d-flex align-items-center my-3">
+              <hr class="flex-grow-1" /><span class="px-2 text-body-secondary small">or</span>
+              <hr class="flex-grow-1" />
+            </div>
+            <app-google-button (signedIn)="onGoogle($event)" />
           </form>
         </mat-card-content>
       </mat-card>

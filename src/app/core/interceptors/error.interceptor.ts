@@ -1,9 +1,10 @@
 
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { Inject, inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ErrorResponse } from '../models/auth.models';
 import { AuthService } from '../services/auth.service';
+import { Router } from '@angular/router';
 
 /** With responseType 'text', an error body arrives as a string, so parse it. */
 function readBody(err: HttpErrorResponse): Partial<ErrorResponse> {
@@ -27,14 +28,21 @@ function fallbackMessage(status: number): string {
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router);
 
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status === 401 && !req.url.includes('/auth/')) {
-        auth.logout();                       // keep whatever your logout/redirect already does
+        auth.logout();
       }
 
       const body = readBody(err);
+      if (err.status === 403 && body?.error === 'ACCOUNT_DISABLED' && auth.isLoggedIn()) {
+        auth.logout();
+        router.navigate(['/login'], { queryParams: { reason: 'provider-inactive' } });
+      }
+
+
       const serverMessage = typeof body.message === 'string' && body.message.trim() ? body.message : null;
 
       const normalised: ErrorResponse = {

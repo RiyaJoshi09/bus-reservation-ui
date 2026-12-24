@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LocationOption } from '../models/location.models';
+import { CreateStateRequest, LocationOption, StateItem } from '../models/location.models';
 
 @Injectable({ providedIn: 'root' })
 export class LocationService {
@@ -30,4 +30,17 @@ export class LocationService {
       params: { q },
     });
   }
+
+  addState(body: CreateStateRequest): Observable<StateItem> {
+    return this.http.post<StateItem>(`${this.base}/states`, body);
+  }
+
+  deleteState(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/states/${id}`);
+  }
+
+  getStatesDetailed(): Observable<StateItem[]> {
+    return this.http.get<StateItem[]>(`${this.base}/states/all`);
+  }
+
 }

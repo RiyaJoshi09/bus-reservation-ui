@@ -3,3 +3,6 @@ export interface LocationOption {
   name: string;
   isNew?: boolean;
 }
+
+export interface StateItem { id: string; name: string; country: string; }
+export interface CreateStateRequest { name: string; country: string; }

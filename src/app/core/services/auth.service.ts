@@ -1,14 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, catchError, finalize, firstValueFrom, map, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse, LoginRequest, Role } from '../models/auth.models';
+import { AuthResponse, LoginRequest, Role, Session } from '../models/auth.models';
 import { stripRolePrefix } from '../utils/role.utils';
 
 declare const google: any;
-
-const STORAGE_KEY = 'bus_session';
 
 const ROLE_HOME: Record<Role, string> = {
   USER: '/search',
@@ -25,7 +23,7 @@ export class AuthService {
   private baseUrl = `${environment.apiUrl}/auth`;
 
   // Private writable signal, public read-only view
-  private _session = signal<AuthResponse | null>(this.loadSession());
+  private _session = signal<Session | null>(null);
   readonly session = this._session.asReadonly();
 
   readonly isLoggedIn = computed(() => this._session() !== null);
@@ -34,6 +32,12 @@ export class AuthService {
   readonly passwordChangeRequired = computed(
     () => this._session()?.passwordChangeRequired ?? false
   );
+  private refreshInFlight$?: Observable<string>;
+
+  constructor() {
+    try { localStorage.removeItem('bus_session'); } catch { /* ignore */ }
+  }
+
 
   token(): string | null {
     return this._session()?.token ?? null;
@@ -48,9 +52,27 @@ export class AuthService {
 
   loginWithGoogle(idToken: string): Observable<AuthResponse>{
     return this.http.post<AuthResponse>(`${this.baseUrl}/google`, {idToken}).pipe(
-      map((res) => ({ ...res, role: stripRolePrefix(res.role) })),
       tap((res) => this.saveSession(res)),
     );
+  }
+
+  restoreSession(): Promise<void> {
+    return firstValueFrom(
+      this.refreshAccessToken().pipe(map(() => undefined), catchError(() => of(undefined))),
+    );
+  }
+
+  /** One refresh at a time, however many requests ask for it. */
+  refreshAccessToken(): Observable<string> {
+    if (!this.refreshInFlight$) {
+      this.refreshInFlight$ = this.http.post<AuthResponse>(`${this.baseUrl}/refresh`, {}).pipe(
+        tap((res) => this.saveSession(res)),
+        map((res) => res.token),
+        finalize(() => (this.refreshInFlight$ = undefined)),
+        shareReplay(1),
+      );
+    }
+    return this.refreshInFlight$;
   }
 
   changePassword(oldPassword: string, newPassword: string): Observable<unknown> {
@@ -62,12 +84,24 @@ export class AuthService {
     });
   }
 
-  logout(): void {
-    localStorage.removeItem(STORAGE_KEY);
-    this._session.set(null);
-    this.router.navigateByUrl('/login');
-    if(typeof google !== 'undefined') google.accounts.id.disableAutoSelect();
+   logout(redirectTo: string | null = '/'): void {
+    this.http.post(`${this.baseUrl}/logout`, {}).subscribe({ error: () => undefined });  // revokes the cookie's token
+    this.clearSession();
+    if (typeof google !== 'undefined') google.accounts.id.disableAutoSelect();
+    if (redirectTo) this.router.navigateByUrl(redirectTo);
   }
+
+  clearSession(): void { this._session.set(null); }
+
+  private saveSession(res: AuthResponse): void {
+    this._session.set({
+      token: res.token,
+      username: res.username,
+      role: stripRolePrefix(res.role),
+      passwordChangeRequired: res.passwordChangeRequired,
+    });
+  }
+
 
   landingUrl(): string {
     const s = this._session();
@@ -78,19 +112,5 @@ export class AuthService {
 
   home(): string {
     return this.isLoggedIn() ? this.landingUrl() : '/search'
-  }
-
-  private saveSession(res: AuthResponse): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(res));
-    this._session.set(res);
-  }
-
-  private loadSession(): AuthResponse | null {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as AuthResponse) : null;
-    } catch {
-      return null;
-    }
   }
 }

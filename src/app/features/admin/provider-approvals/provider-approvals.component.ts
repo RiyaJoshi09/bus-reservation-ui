@@ -30,7 +30,7 @@ const ACTIONS: Record<string, StatusAction[]> = {
   }],
   ACTIVE: [{
     target: 'INACTIVE', label: 'Deactivate', title: 'Deactivate partnership?',
-    message: (c) => `Deactivate the partnership with ${c}? You can reactivate it later.`,
+    message: (c) => `All admins and managers of ${c} will be signed out and unable to log in until you set the partnership back to Active. Their buses, routes and trips are kept.`,
     doneText: 'deactivated',
   }],
   INACTIVE: [{
@@ -124,5 +124,4 @@ export class ProviderApprovalsComponent implements OnInit {
         });
       });
   }
-
 }

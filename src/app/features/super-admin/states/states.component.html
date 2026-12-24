@@ -1,0 +1,86 @@
+<div class="container py-4">
+  <h1 class="h3 mb-1" style="color: var(--color-navy)">States</h1>
+  <p class="text-body-secondary mb-4">States available when managers create routes.</p>
+
+  <div class="row g-4">
+    <!-- Add form -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Add a state</h2>
+          <form [formGroup]="form" (ngSubmit)="add()" novalidate>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>State name</mat-label>
+              <input matInput formControlName="name" maxlength="100" />
+              @if (form.controls.name.hasError('required')) { <mat-error>State name is required</mat-error> }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Country</mat-label>
+              <input matInput formControlName="country" maxlength="100" />
+              @if (form.controls.country.hasError('required')) { <mat-error>Country is required</mat-error> }
+            </mat-form-field>
+
+            @if (formError()) {
+              <div class="alert alert-danger py-2 small" role="alert">{{ formError() }}</div>
+            }
+
+            <button mat-flat-button type="submit" class="w-100" [disabled]="saving()"
+                    style="background: var(--color-bright-red); color: white">
+              @if (saving()) { <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner> }
+              Add state
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- List -->
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Search states</mat-label>
+            <input matInput [value]="search()" (input)="search.set($any($event.target).value)" />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          @if (loading()) {
+            <div class="text-center py-4"><mat-spinner diameter="32" class="mx-auto"></mat-spinner></div>
+          } @else {
+            @if (errorMessage()) {
+              <div class="alert alert-danger">
+                {{ errorMessage() }}
+                <button mat-button type="button" (click)="load()">Retry</button>
+              </div>
+            } @else if (visible().length === 0) {
+              <p class="text-body-secondary mb-0">No states found.</p>
+            } @else {
+              <table mat-table [dataSource]="visible()" class="w-100">
+                <ng-container matColumnDef="name">
+                  <th mat-header-cell *matHeaderCellDef>State</th>
+                  <td mat-cell *matCellDef="let s">{{ s.name }}</td>
+                </ng-container>
+                <ng-container matColumnDef="country">
+                  <th mat-header-cell *matHeaderCellDef>Country</th>
+                  <td mat-cell *matCellDef="let s">{{ s.country }}</td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef></th>
+                  <td mat-cell *matCellDef="let s" class="text-end">
+                    <button mat-icon-button type="button" aria-label="Delete state"
+                            [disabled]="deletingId() === s.id" (click)="remove(s)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columns"></tr>
+                <tr mat-row *matRowDef="let row; columns: columns"></tr>
+              </table>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
