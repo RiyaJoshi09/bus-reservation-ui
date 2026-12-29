@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminProfileResponse, AdminProfileUpdate } from '../models/admin.models';
-import { UserProfile, UserProfileUpdate } from '../models/user.models';
+import { DeletionPreview, UserProfile, UserProfileUpdate } from '../models/user.models';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
@@ -19,6 +19,10 @@ export class ProfileService {
   }
   deleteUser(): Observable<string> {
     return this.http.delete(this.userUrl, { responseType: 'text' });
+  }
+
+  getDeletionPreview(): Observable<DeletionPreview> {
+    return this.http.get<DeletionPreview>(`${this.userUrl}/deletion-preview`);
   }
 
   getAdmin(): Observable<AdminProfileResponse> {

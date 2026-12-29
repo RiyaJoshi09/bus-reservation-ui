@@ -27,6 +27,7 @@ export class LoginComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   providerInactive = this.route.snapshot.queryParamMap.get('reason') === 'provider-inactive';
+  accountDisabled = this.route.snapshot.queryParamMap.get('reason') === 'disabled';
   reason  = this.route.snapshot.queryParamMap.get('reason');
 
   form = this.fb.nonNullable.group({

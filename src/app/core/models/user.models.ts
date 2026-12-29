@@ -21,11 +21,26 @@ export interface UserProfile {
   authProvider?: 'LOCAL' | 'GOOGLE';
 }
 
-
 export interface UserProfileUpdate {
   name: string;
   phone: string;
   birthday: string;
   gender: string;
   stateOfResidence: string;
+}
+
+export interface UpcomingTicket {
+  pnrNumber: string;
+  departureTime: string;
+  seatNumber: number;
+  passengerName: string;
+  totalPrice: number;
+  refundAmount: number;
+}
+
+export interface DeletionPreview {
+  upcomingTickets: number;
+  totalPaid: number;
+  totalRefund: number;
+  tickets: UpcomingTicket[];
 }

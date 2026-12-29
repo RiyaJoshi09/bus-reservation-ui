@@ -1,0 +1,76 @@
+<h2 mat-dialog-title>Delete your account?</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="text-center py-4"><mat-spinner diameter="32" class="mx-auto"></mat-spinner></div>
+  } @else {
+    @if (loadError()) {
+      <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
+    } @else {
+
+      @if (data.kind === 'admin') {
+        <p>Your account will be closed and you won't be able to sign in again.</p>
+        <p class="small text-body-secondary mb-0">
+          The buses, routes and trips you created stay with your company.
+        </p>
+      } @else {
+        @if (preview(); as p) {
+          @if (p.upcomingTickets > 0) {
+            <div class="alert d-flex gap-2 border-0 border-start border-4 mb-3"
+                 style="background: var(--color-cream); border-color: var(--color-bright-red) !important;">
+              <mat-icon style="color: var(--color-bright-red)">warning</mat-icon>
+              <div>
+                You have <strong>{{ p.upcomingTickets }}</strong> upcoming
+                {{ p.upcomingTickets === 1 ? 'ticket' : 'tickets' }}. All of them will be cancelled and
+                refunded as per the cancellation policy.
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between"><span>Amount paid</span>
+              <span>{{ p.totalPaid | currency: 'INR' }}</span></div>
+            <div class="d-flex justify-content-between fw-semibold"><span>You will be refunded</span>
+              <span>{{ p.totalRefund | currency: 'INR' }}</span></div>
+
+            <button mat-button type="button" class="mt-2 px-0" (click)="showTickets.set(!showTickets())">
+              {{ showTickets() ? 'Hide tickets' : 'Show tickets' }}
+            </button>
+
+            @if (showTickets()) {
+              <ul class="list-group list-group-flush small">
+                @for (t of p.tickets; track t.pnrNumber + t.seatNumber) {
+                  <li class="list-group-item px-0">
+                    <div class="d-flex justify-content-between">
+                      <span>{{ t.pnrNumber }} · seat {{ t.seatNumber }} · {{ t.passengerName }}</span>
+                      <span>refund {{ t.refundAmount | currency: 'INR' }}</span>
+                    </div>
+                    <div class="text-body-secondary">{{ t.departureTime | date: 'EEE, d MMM, h:mm a' }}</div>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="mb-2">You have no upcoming tickets.</p>
+          }
+          <p class="small text-body-secondary mt-3 mb-0">
+            Your profile details will be erased. Booking records are kept for the bus company's records.
+            This can't be undone.
+          </p>
+        }
+      }
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage() }}</div>
+      }
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()" [disabled]="deleting()">Keep my account</button>
+  <button mat-flat-button type="button" (click)="confirm()"
+          [disabled]="loading() || !!loadError() || deleting()"
+          style="background: var(--color-bright-red); color: white">
+    @if (deleting()) { <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner> }
+    {{ data.kind === 'user' && (preview()?.upcomingTickets ?? 0) > 0 ? 'Cancel tickets and delete' : 'Delete account' }}
+  </button>
+</mat-dialog-actions>

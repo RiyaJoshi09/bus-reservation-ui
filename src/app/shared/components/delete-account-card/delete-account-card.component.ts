@@ -17,7 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 export class DeleteAccountCardComponent {
   username = input.required<string>();
   busy = input(false);
-  confirmed = output<void>();
+  requested = output<void>();
 
   open = signal(false);
   typed = signal('');

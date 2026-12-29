@@ -16,12 +16,14 @@ import { roleLabel } from '../../../core/utils/role.utils';
 import { DeleteAccountCardComponent } from '../../../shared/components/delete-account-card/delete-account-card.component';
 import { ProfileFieldComponent } from '../../../shared/components/profile-field/profile-field.component';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { DeleteAccountDialogComponent, DeleteAccountDialogData } from '../../../shared/components/delete-account-dialog/delete-account-dialog';
 
 @Component({
   selector: 'app-admin-profile',
   imports: [
     ReactiveFormsModule, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule,
-    MatProgressSpinnerModule, ProfileFieldComponent, DeleteAccountCardComponent, MatIconModule
+    MatProgressSpinnerModule, ProfileFieldComponent, MatIconModule, MatDialogModule, DeleteAccountCardComponent
   ],
   templateUrl: './admin-profile.component.html',
 })
@@ -29,6 +31,7 @@ export class AdminProfileComponent implements OnInit {
   private fb = inject(FormBuilder);
   private profileService = inject(ProfileService);
   private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
   auth = inject(AuthService);
 
   readonly roleLabel = roleLabel;
@@ -88,17 +91,17 @@ export class AdminProfileComponent implements OnInit {
     });
   }
 
-  deleteAccount(): void {
-    this.deleting.set(true);
-    this.profileService.deleteAdmin().subscribe({
-      next: () => {
-        this.snackBar.open('Your account has been deleted.', 'Close', { duration: 5000 });
-        this.auth.logout();
-      },
-      error: (err: ErrorResponse) => {
-        this.deleting.set(false);
-        this.snackBar.open(err.message, 'Close', { duration: 6000 });
-      },
+    deleteAccount(): void {
+    this.dialog.open(DeleteAccountDialogComponent, {
+      width: '520px', maxWidth: '95vw', autoFocus: false,
+      data: {
+        kind: 'admin',
+        delete: () => this.profileService.deleteAdmin(),
+      } satisfies DeleteAccountDialogData,
+    }).afterClosed().subscribe((deleted) => {
+      if (!deleted) return;
+      this.auth.logout();                                        // clears the session and goes to the landing page
+      this.snackBar.open('Your account has been deleted.', 'Close', { duration: 5000 });
     });
   }
 }

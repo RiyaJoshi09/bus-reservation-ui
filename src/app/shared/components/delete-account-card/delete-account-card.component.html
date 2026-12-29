@@ -12,7 +12,7 @@
             <input matInput autocomplete="off" [ngModel]="typed()" (ngModelChange)="typed.set($event)" />
           </mat-form-field>
           <div class="d-flex gap-2">
-            <button mat-flat-button [disabled]="typed() !== username() || busy()" (click)="confirmed.emit()">
+            <button mat-flat-button [disabled]="typed() !== username() || busy()" (click)="requested.emit()">
               Permanently delete
             </button>
             <button mat-button (click)="cancel()">Cancel</button>

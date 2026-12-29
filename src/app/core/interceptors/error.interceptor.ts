@@ -38,8 +38,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       const body = readBody(err);
       if (err.status === 403 && body?.error === 'ACCOUNT_DISABLED' && auth.isLoggedIn()) {
-        auth.logout();
-        router.navigate(['/login'], { queryParams: { reason: 'provider-inactive' } });
+        auth.logout(null);
+        router.navigate(['/login'], { queryParams: { reason: 'disabled' } });
       }
 
 
